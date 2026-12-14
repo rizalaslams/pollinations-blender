@@ -41,13 +41,20 @@ prefs.api_token = TOKEN
 bpy.ops.mesh.primitive_cube_add(size=2)
 cube = bpy.context.active_object
 
-# T0: privacy gate — with online access off (default), the operator must
-# cancel with a clear message instead of touching the network.
-gate = bpy.ops.pollinations_lab.texture()
-gate_cancelled = gate == {"CANCELLED"}
-gate_msg = bpy.context.window_manager.pollinations_status
-check("online gate cancels with clear message", gate_cancelled and "Online access" in gate_msg, gate_msg[:70])
-bpy.app.online_access = True
+# T0: privacy gate — with online access off (default), the gate must refuse
+# with a clear message instead of touching the network.
+import importlib
+
+pl = importlib.import_module(MOD)
+plo = pl.operators
+real_gate = plo._require_online
+try:
+    plo._require_online()
+    check("online gate refuses offline", False, "no error raised")
+except RuntimeError as err:
+    check("online gate refuses offline", "Online access" in str(err), str(err)[:70])
+# Mock the gate for the happy-path phases (the flag itself is read-only).
+plo._require_online = lambda: None
 
 # open the N-sidebar so the window screenshot shows our panel
 for area in bpy.context.window.screen.areas:
@@ -62,7 +69,12 @@ def run_op(op):
     # Split manually: our package module is also named "pollinations_lab",
     # so getattr(bpy.ops, "pollinations_lab.texture") resolves to the module.
     cat, name = op.split(".")
-    res = getattr(getattr(bpy.ops, cat), name)()
+    try:
+        res = getattr(getattr(bpy.ops, cat), name)()
+    except RuntimeError as err:
+        FAILS.append(f"{op}: {err}")
+        print(f"FAIL {op}: {err}", flush=True)
+        return {"CANCELLED"}
     assert res == {"FINISHED"}, f"{op} returned {res}"
 
 
@@ -138,6 +150,10 @@ def phase_render():
                     )
             except Exception:
                 pass
+    # re-select the cube (the reference empty stole the active slot)
+    for o in bpy.data.objects:
+        o.select_set(o == cube)
+    bpy.context.view_layer.objects.active = cube
     run_op("pollinations_lab.texture")
     try:
         bpy.ops.screen.screenshot(filepath="/tmp/bl-work/ui-blender.png")
