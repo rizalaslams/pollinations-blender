@@ -41,6 +41,14 @@ prefs.api_token = TOKEN
 bpy.ops.mesh.primitive_cube_add(size=2)
 cube = bpy.context.active_object
 
+# T0: privacy gate — with online access off (default), the operator must
+# cancel with a clear message instead of touching the network.
+gate = bpy.ops.pollinations_lab.texture()
+gate_cancelled = gate == {"CANCELLED"}
+gate_msg = bpy.context.window_manager.pollinations_status
+check("online gate cancels with clear message", gate_cancelled and "Online access" in gate_msg, gate_msg[:70])
+bpy.app.online_access = True
+
 # open the N-sidebar so the window screenshot shows our panel
 for area in bpy.context.window.screen.areas:
     if area.type == "VIEW_3D":
@@ -66,7 +74,7 @@ def scene_img_node():
 
 
 def phase_texture():
-    run_op("pollinations_lab.texture")
+    run_op("pollinations_lab.texture")  # online access was enabled above
     PHASE["n"] = 1
     PHASE["start"] = time.monotonic()
 

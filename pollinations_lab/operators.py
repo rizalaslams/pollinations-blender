@@ -99,6 +99,7 @@ class LAB_OT_signin(bpy.types.Operator):
             return {"CANCELLED"}
         prefs = context.preferences.addons[__package__].preferences
         try:
+            _require_online()
             user_code, url, device_code, interval = auth.device_start()
         except Exception as err:
             self.report({"ERROR"}, f"Sign-in start failed: {err}")
@@ -150,6 +151,14 @@ def _token_or_error(context):
     if not token:
         raise RuntimeError("Not signed in — use Connect first. Free tier requires sign-in.")
     return token
+
+
+def _require_online():
+    """Respect Blender's Allow Online Access privacy toggle."""
+    if not bpy.app.online_access:
+        raise RuntimeError(
+            "Online access is off — enable it in Preferences > Save & Load > Allow Online Access."
+        )
 
 
 def _save_bytes(data, suffix):
@@ -208,8 +217,14 @@ class LAB_OT_texture(bpy.types.Operator):
         if not obj or obj.type != "MESH":
             self.report({"ERROR"}, "Select a mesh object first.")
             return {"CANCELLED"}
+        try:
+            _require_online()
+            _token_or_error(context)
+        except RuntimeError as err:
+            self.report({"ERROR"}, str(err))
+            return {"CANCELLED"}
         scene = context.scene
-        prompt = f"{scene.pollinations_prompt}, seamless tileable texture, flat top-down even lighting, no shadows, no objects"
+        prompt = f"Flat full-frame surface pattern: {scene.pollinations_prompt}, evenly lit macro, seamless, no objects, no background"
         seed = scene.pollinations_seed
 
         def apply(file):
@@ -251,6 +266,12 @@ class LAB_OT_reference(bpy.types.Operator):
         if busy():
             self.report({"WARNING"}, "The lab is busy.")
             return {"CANCELLED"}
+        try:
+            _require_online()
+            _token_or_error(context)
+        except RuntimeError as err:
+            self.report({"ERROR"}, str(err))
+            return {"CANCELLED"}
         scene = context.scene
         prompt = scene.pollinations_prompt
         seed = scene.pollinations_seed + 7
@@ -284,9 +305,15 @@ class LAB_OT_hdri(bpy.types.Operator):
         if busy():
             self.report({"WARNING"}, "The lab is busy.")
             return {"CANCELLED"}
+        try:
+            _require_online()
+            _token_or_error(context)
+        except RuntimeError as err:
+            self.report({"ERROR"}, str(err))
+            return {"CANCELLED"}
         scene = context.scene
         base = scene.pollinations_prompt
-        prompt = f"{base}, equirectangular 360 degree panorama HDRI, 2:1 aspect, even horizon line, no text"
+        prompt = f"Equirectangular 360 degree panorama HDRI: {base}, horizon at the middle, sky above, ground below, seamless horizontal wrap"
         seed = scene.pollinations_seed + 13
 
         def apply(file):

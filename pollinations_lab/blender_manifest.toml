@@ -16,3 +16,8 @@ blender_version_min = "4.2.0"
 
 # Kept to a conservative set from the allowed tags table.
 tags = ["Material", "Lighting"]
+
+# The lab talks to gen.pollinations.ai and saves generated images to disk.
+[permissions]
+network = "Generate images with Pollinations using your own balance"
+files = "Save generated textures and reference images to disk"
