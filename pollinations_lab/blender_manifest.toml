@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+
+id = "pollinations_lab"
+version = "1.0.0"
+name = "Pollinations Lab"
+tagline = "Textures, reference images and HDRIs from prompts"
+maintainer = "rizalaslam <https://github.com/rizalaslams>"
+type = "add-on"
+
+website = "https://github.com/rizalaslams/pollinations-blender"
+
+# Blender Extensions platform expects an SPDX license identifier.
+license = ["SPDX:GPL-3.0-or-later"]
+
+blender_version_min = "4.2.0"
+
+# Kept to a conservative set from the allowed tags table.
+tags = ["Material", "Lighting"]
