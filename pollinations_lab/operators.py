@@ -96,6 +96,7 @@ class LAB_OT_signin(bpy.types.Operator):
     def execute(self, context):
         if busy():
             self.report({"WARNING"}, "The lab is busy.")
+            context.window_manager.pollinations_status = "The lab is busy."
             return {"CANCELLED"}
         prefs = context.preferences.addons[__package__].preferences
         try:
@@ -103,6 +104,7 @@ class LAB_OT_signin(bpy.types.Operator):
             user_code, url, device_code, interval = auth.device_start()
         except Exception as err:
             self.report({"ERROR"}, f"Sign-in start failed: {err}")
+            context.window_manager.pollinations_status = f"Sign-in start failed: {err}"
             return {"CANCELLED"}
         auth.open_browser(url)
         self.report({"INFO"}, f"Approve in your browser — code {user_code}")
@@ -213,15 +215,18 @@ class LAB_OT_texture(bpy.types.Operator):
         obj = context.active_object
         if busy():
             self.report({"WARNING"}, "The lab is busy.")
+            context.window_manager.pollinations_status = "The lab is busy."
             return {"CANCELLED"}
         if not obj or obj.type != "MESH":
             self.report({"ERROR"}, "Select a mesh object first.")
+            context.window_manager.pollinations_status = "Select a mesh object first."
             return {"CANCELLED"}
         try:
             _require_online()
             _token_or_error(context)
         except RuntimeError as err:
             self.report({"ERROR"}, str(err))
+            context.window_manager.pollinations_status = str(err)
             return {"CANCELLED"}
         scene = context.scene
         prompt = f"Flat full-frame surface pattern: {scene.pollinations_prompt}, evenly lit macro, seamless, no objects, no background"
@@ -265,12 +270,14 @@ class LAB_OT_reference(bpy.types.Operator):
     def execute(self, context):
         if busy():
             self.report({"WARNING"}, "The lab is busy.")
+            context.window_manager.pollinations_status = "The lab is busy."
             return {"CANCELLED"}
         try:
             _require_online()
             _token_or_error(context)
         except RuntimeError as err:
             self.report({"ERROR"}, str(err))
+            context.window_manager.pollinations_status = str(err)
             return {"CANCELLED"}
         scene = context.scene
         prompt = scene.pollinations_prompt
@@ -304,12 +311,14 @@ class LAB_OT_hdri(bpy.types.Operator):
     def execute(self, context):
         if busy():
             self.report({"WARNING"}, "The lab is busy.")
+            context.window_manager.pollinations_status = "The lab is busy."
             return {"CANCELLED"}
         try:
             _require_online()
             _token_or_error(context)
         except RuntimeError as err:
             self.report({"ERROR"}, str(err))
+            context.window_manager.pollinations_status = str(err)
             return {"CANCELLED"}
         scene = context.scene
         base = scene.pollinations_prompt
