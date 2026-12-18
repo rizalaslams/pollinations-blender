@@ -8,6 +8,7 @@ works.
 import os
 import tempfile
 import threading
+import time
 
 import bpy
 
@@ -26,6 +27,7 @@ class _Job:
         self.progress = label + "…"
         self.error = ""
         self.result = None
+        self.t0 = time.monotonic()
         self._work = work
         self._finish = finish
         self._thread = threading.Thread(target=self._run, daemon=True)
@@ -58,7 +60,8 @@ class _Job:
         return None
 
     def _work_progress(self):
-        return getattr(self._work, "progress", "") or (self.label + "…")
+        base = getattr(self._work, "progress", "") or (self.label + "…")
+        return f"{base} {time.monotonic() - self.t0:0.0f}s"
 
     def report_error(self, msg):
         self.progress = f"error: {msg[:160]}"
@@ -77,6 +80,10 @@ def _job_status_refresh():
     if _current is not None:
         wm = bpy.context.window_manager
         wm.pollinations_status = _current.progress
+        window = bpy.context.window
+        if window:
+            for area in window.screen.areas:
+                area.tag_redraw()
 
 
 def busy():
