@@ -3,7 +3,7 @@
 [![Made with Pollinations](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
 
 
-Generate **textures, reference images and HDRIs** inside Blender from a
+Generate **seamless textures and HDRI worlds** inside Blender from a
 one-line prompt. Sign in with Pollinations and every generation bills your
 own balance — the token stays on your machine and is sent only to
 `gen.pollinations.ai`.
@@ -47,9 +47,7 @@ blender --command extension install-file -r user_default pollinations_lab-1.0.0.
 4. **Texture on Selected** — select a mesh, press the button. The lab
    generates a seamless tileable texture and wires it straight into the
    object's Principled BSDF as an image texture.
-5. **Reference Image** — adds a viewport image empty with a generated
-   reference frame, the classic artist's mood-board move.
-6. **HDRI World** — generates an equirectangular environment and sets it as
+5. **HDRI World** — generates an equirectangular environment and sets it as
    the world background with one click.
 
 Every request runs on a background thread, so Blender never freezes; the
