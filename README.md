@@ -1,5 +1,8 @@
 # Pollinations Lab — Blender extension
 
+[![Made with Pollinations](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
+
+
 Generate **textures, reference images and HDRIs** inside Blender from a
 one-line prompt. Sign in with Pollinations and every generation bills your
 own balance — the token stays on your machine and is sent only to
