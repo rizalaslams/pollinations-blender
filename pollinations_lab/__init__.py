@@ -1,4 +1,4 @@
-"""Pollinations Lab — textures, reference images and HDRIs from prompts.
+"""Pollinations Lab — textures and HDRIs from prompts.
 
 A Blender extension for quest #22484. Sign in with Pollinations (device
 flow, your own balance); every render request runs on a thread so Blender
@@ -66,12 +66,14 @@ class LAB_PT_main(bpy.types.Panel):
         prefs = context.preferences.addons[__package__].preferences
         scene = context.scene
 
-        # Sign-in box
-        box = layout.box()
+        # Sign-in: a compact row once connected (guidelines: unobtrusive
+        # while in use), a prominent box with the action while not.
         if prefs.api_token:
-            box.label(text="Signed in ✓ — your balance pays", icon="CHECKMARK")
-            box.operator("pollinations_lab.signout", text="Sign out", icon="X")
+            row = layout.row(align=True)
+            row.label(text="Signed in ✓ — your balance pays", icon="CHECKMARK")
+            row.operator("pollinations_lab.signout", text="", icon="X")
         else:
+            box = layout.box()
             box.label(text="Not signed in", icon="INFO")
             row = box.row()
             row.operator("pollinations_lab.signin", text="Connect", icon="URL")
@@ -93,8 +95,6 @@ class LAB_PT_main(bpy.types.Panel):
         row.enabled = bool(obj is not None and obj.type == "MESH")
         row.operator("pollinations_lab.texture", icon="TEXTURE",
                      text="Texture on Selected")
-        col.operator("pollinations_lab.reference", icon="IMAGE_ZDEPTH",
-                     text="Reference Image")
         col.operator("pollinations_lab.hdri", icon="WORLD",
                      text="HDRI World")
 
@@ -111,7 +111,6 @@ classes = (
     operators.LAB_OT_signin,
     operators.LAB_OT_signout,
     operators.LAB_OT_texture,
-    operators.LAB_OT_reference,
     operators.LAB_OT_hdri,
     LAB_PT_main,
     LAB_AddonPreferences,

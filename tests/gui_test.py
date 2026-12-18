@@ -99,19 +99,9 @@ def phase_texture():
     PHASE["start"] = time.monotonic()
 
 
-def phase_reference():
-    node = scene_img_node()
-    check("texture applied on selected cube", node is not None)
-    run_op("pollinations_lab.reference")
-    PHASE["n"] = 2
-    PHASE["start"] = time.monotonic()
-
-
 def phase_hdri():
-    ref = next((o for o in bpy.data.objects if o.type == "EMPTY" and o.empty_display_type == "IMAGE" and o.data and o.data.size[0] > 0), None)
-    check("reference empty holds generated image", ref is not None)
     run_op("pollinations_lab.hdri")
-    PHASE["n"] = 3
+    PHASE["n"] = 2
     PHASE["start"] = time.monotonic()
 
 
@@ -158,7 +148,7 @@ def phase_render():
                     )
             except Exception:
                 pass
-    # re-select the cube (the reference empty stole the active slot)
+    # re-select the cube (a previous run may have moved the active slot)
     for o in bpy.data.objects:
         o.select_set(o == cube)
     bpy.context.view_layer.objects.active = cube
@@ -194,20 +184,13 @@ def tick():
 
     if n == 1:
         if scene_img_node() is not None:
-            phase_reference()
+            check("texture applied on selected cube", True)
+            phase_hdri()
         elif time.monotonic() - PHASE["start"] > 150:
             check("texture applied on selected cube", False, "timeout")
             quit_now()
             return None
     elif n == 2:
-        ref = next((o for o in bpy.data.objects if o.type == "EMPTY" and o.empty_display_type == "IMAGE" and o.data and o.data.size[0] > 0), None)
-        if ref is not None:
-            phase_hdri()
-        elif time.monotonic() - PHASE["start"] > 150:
-            check("reference empty holds generated image", False, "timeout")
-            quit_now()
-            return None
-    elif n == 3:
         world = bpy.context.scene.world
         env = None
         if world and world.use_nodes:

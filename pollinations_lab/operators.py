@@ -8,6 +8,18 @@ works.
 import os
 import tempfile
 import threading
+import traceback
+
+_TRACE = "/tmp/pollinations_lab_trace.log"
+
+
+def _dbg(msg):
+    try:
+        from datetime import datetime
+        with open(_TRACE, "a", encoding="utf-8") as fh:
+            fh.write(f"[{datetime.now().strftime('%H:%M:%S.%f')[:-3]}] {msg}\n")
+    except Exception:
+        pass
 import time
 
 import bpy
@@ -33,9 +45,12 @@ class _Job:
         self._thread = threading.Thread(target=self._run, daemon=True)
 
     def _run(self):
+        _dbg(f"{self.label}: thread enter")
         try:
             self.result = self._work()
+            _dbg(f"{self.label}: work OK")
         except Exception as err:  # surfaced on the main thread by the timer
+            _dbg(f"{self.label}: work FAILED {err!r}")
             self.error = str(err) or err.__class__.__name__
 
     def start(self):
@@ -49,12 +64,16 @@ class _Job:
             self.progress = self._work_progress() or (self.label + "…")
             return 0.15
         if self.error:
+            _dbg(f"{self.label}: poll reports error {self.error!r}")
             self.report_error(self.error)
             _clear()
             return None
+        _dbg(f"{self.label}: running _finish on main thread")
         try:
             self._finish(self.result)
-        except Exception as err:
+            _dbg(f"{self.label}: _finish OK")
+        except Exception:
+            _dbg(f"{self.label}: _finish CRASH\n" + traceback.format_exc())
             self.report_error(str(err) or err.__class__.__name__)
         _clear()
         return None
@@ -259,50 +278,11 @@ class LAB_OT_texture(bpy.types.Operator):
             for n in list(mat.node_tree.nodes):
                 if n.label == "Pollinations Texture" and n != tex:
                     mat.node_tree.nodes.remove(n)
+            context.window_manager.pollinations_status = f"Texture applied to {obj.name} ✓"
 
         _GenImageJob("Texture", prompt, 1024, 1024, seed, apply).start()
         return {"FINISHED"}
 
-
-# ------------------------------------------------------------ reference --
-
-
-class LAB_OT_reference(bpy.types.Operator):
-    """Generate a reference image and show it in the 3D viewport"""
-
-    bl_idname = "pollinations_lab.reference"
-    bl_label = "Add Reference Image"
-    bl_options = {"REGISTER", "UNDO"}
-
-    def execute(self, context):
-        if busy():
-            self.report({"WARNING"}, "The lab is busy.")
-            context.window_manager.pollinations_status = "The lab is busy."
-            return {"CANCELLED"}
-        try:
-            _require_online()
-            _token_or_error(context)
-        except RuntimeError as err:
-            self.report({"ERROR"}, str(err))
-            context.window_manager.pollinations_status = str(err)
-            return {"CANCELLED"}
-        scene = context.scene
-        prompt = scene.pollinations_prompt
-        seed = scene.pollinations_seed + 7
-
-        def apply(file):
-            img = _load_image(file, "pollinations_reference")
-            img.colorspace_settings.name = "sRGB"
-            bpy.ops.object.empty_add(type="IMAGE", align="CURSOR")
-            empty = context.active_object
-            # Image empties keep the image in object.data; the operator
-            # creates it without one, so assign it here.
-            empty.data = img
-            empty.name = "Ref: " + (img.name[:24])
-            empty.empty_display_size = 2.5
-
-        _GenImageJob("Reference", prompt, 1280, 720, seed, apply).start()
-        return {"FINISHED"}
 
 
 # ----------------------------------------------------------------- HDRI --
@@ -352,6 +332,7 @@ class LAB_OT_hdri(bpy.types.Operator):
                 nt.links.new(env.outputs["Color"], bg.inputs["Color"])
             env.image = img
             env.label = "Pollinations HDRI"
+            context.window_manager.pollinations_status = "HDRI world set ✓"
 
         _GenImageJob("HDRI", prompt, 1536, 768, seed, apply).start()
         return {"FINISHED"}
@@ -384,4 +365,4 @@ def unregister_timers():
         bpy.app.timers.unregister(_auto_refresh)
 
 
-classes = (LAB_OT_signin, LAB_OT_signout, LAB_OT_texture, LAB_OT_reference, LAB_OT_hdri)
+classes = (LAB_OT_signin, LAB_OT_signout, LAB_OT_texture, LAB_OT_hdri)
