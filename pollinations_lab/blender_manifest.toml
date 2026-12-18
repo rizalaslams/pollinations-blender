@@ -3,7 +3,7 @@ schema_version = "1.0.0"
 id = "pollinations_lab"
 version = "1.0.0"
 name = "Pollinations Lab"
-tagline = "Textures, reference images and HDRIs from prompts"
+tagline = "Textures and HDRIs from prompts"
 maintainer = "rizalaslam <https://github.com/rizalaslams>"
 type = "add-on"
 
@@ -20,4 +20,4 @@ tags = ["Material", "Lighting"]
 # The lab talks to gen.pollinations.ai and saves generated images to disk.
 [permissions]
 network = "Generate images with Pollinations using your own balance"
-files = "Save generated textures and reference images to disk"
+files = "Save generated textures and HDRI worlds to disk"

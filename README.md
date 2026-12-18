@@ -8,7 +8,8 @@ one-line prompt. Sign in with Pollinations and every generation bills your
 own balance — the token stays on your machine and is sent only to
 `gen.pollinations.ai`.
 
-Built for [Pollinations](https://gen.pollinations.ai) quest #22484.
+Built for [Pollinations](https://gen.pollinations.ai) — submission for
+[quest #22484](https://github.com/pollinations/pollinations/issues/22484).
 
 A finished render — the cube textured with a generated bronze engraving,
 lit by a generated HDRI:
@@ -51,14 +52,13 @@ blender --command extension install-file -r user_default pollinations_lab-1.0.0.
    the world background with one click.
 
 Every request runs on a background thread, so Blender never freezes; the
-panel reports progress until the print is done.
+panel reports progress until the job is done.
 
 ## Models
 
 | Feature | Model | Billing |
 |---|---|---|
-| All three generators | `flux` | `paid_only: false` — works with quest credit |
-| (optional later) 3D from prompt | paid models | your balance |
+| Both generators | `flux` | `paid_only: false` — works with quest credit |
 
 The token comes from the official device-flow sign-in (the same flow the
 `polli` CLI uses) and is sent only to `gen.pollinations.ai`.
@@ -71,8 +71,8 @@ blender --command extension install-file -r user_default dist/pollinations_lab-1
 POLLAB_TOKEN=<token> xvfb-run -a blender --python tests/gui_test.py
 ```
 
-`tests/gui_test.py` drives all three operators through the real async path
-under Xvfb and prints PASS/FAIL per stage.
+`tests/gui_test.py` drives both generators plus sign-in and sign-out
+through the real async path under Xvfb and prints PASS/FAIL per stage.
 
 ## License
 
