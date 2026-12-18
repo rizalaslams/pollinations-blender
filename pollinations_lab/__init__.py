@@ -31,6 +31,30 @@ class LAB_AddonPreferences(bpy.types.AddonPreferences):
         box.label(text="Signed-in users spend their own balance.", icon="NONE")
 
 
+def _status_lines(text, width=44, max_lines=3):
+    """Greedy word wrap for the panel status label.
+
+    Blender labels clip instead of wrapping, so long status messages get
+    split at word boundaries; a trailing ellipsis marks further loss.
+    """
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        cand = f"{cur} {w}".strip()
+        if len(cand) <= width or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = w
+        if len(lines) == max_lines:
+            break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    if lines and (len(words) > sum(len(l.split()) for l in lines)):
+        lines[-1] = lines[-1][: width - 1] + "…"
+    return lines or [text[:width]]
+
+
 class LAB_PT_main(bpy.types.Panel):
     bl_label = "Pollinations Lab"
     bl_space_type = "VIEW_3D"
@@ -64,20 +88,21 @@ class LAB_PT_main(bpy.types.Panel):
         col = layout.column(align=True)
         col.enabled = not operators.busy()
         obj = context.active_object
-        col.operator("pollinations_lab.texture", icon="TEXTURE",
-                     text="Texture on Selected")
-        row = col.row()
-        row.enabled = bool(obj is not None)
+        tex = col.operator("pollinations_lab.texture", icon="TEXTURE",
+                           text="Texture on Selected")
+        tex.enabled = bool(obj is not None and obj.type == "MESH")
         col.operator("pollinations_lab.reference", icon="IMAGE_ZDEPTH",
                      text="Reference Image")
         col.operator("pollinations_lab.hdri", icon="WORLD",
                      text="HDRI World")
 
-        # Status
-        if context.window_manager.pollinations_status:
+        # Status: wrap at word boundaries instead of clipping mid-word.
+        status = context.window_manager.pollinations_status
+        if status:
             box = layout.box()
             box.scale_y = 0.8
-            box.label(text=context.window_manager.pollinations_status[:64], icon="TIME")
+            for i, line in enumerate(_status_lines(status)):
+                box.label(text=line, icon="TIME" if i == 0 else "BLANK1")
 
 
 classes = (
