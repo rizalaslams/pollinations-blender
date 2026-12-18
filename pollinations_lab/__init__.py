@@ -88,9 +88,11 @@ class LAB_PT_main(bpy.types.Panel):
         col = layout.column(align=True)
         col.enabled = not operators.busy()
         obj = context.active_object
-        tex = col.operator("pollinations_lab.texture", icon="TEXTURE",
-                           text="Texture on Selected")
-        tex.enabled = bool(obj is not None and obj.type == "MESH")
+        # .enabled lives on the layout (row), not on operator properties.
+        row = col.row()
+        row.enabled = bool(obj is not None and obj.type == "MESH")
+        row.operator("pollinations_lab.texture", icon="TEXTURE",
+                     text="Texture on Selected")
         col.operator("pollinations_lab.reference", icon="IMAGE_ZDEPTH",
                      text="Reference Image")
         col.operator("pollinations_lab.hdri", icon="WORLD",

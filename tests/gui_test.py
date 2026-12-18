@@ -44,16 +44,24 @@ cube = bpy.context.active_object
 # T0: privacy gate — with online access off (default), the gate must refuse
 # with a clear message instead of touching the network.
 import importlib
+from types import SimpleNamespace
 
 pl = importlib.import_module(MOD)
 plo = pl.operators
 real_gate = plo._require_online
+# T0: force the offline state at module level — the real flag is
+# read-only and its saved value depends on the user's preferences.
+offline_bpy = SimpleNamespace(app=SimpleNamespace(online_access=False))
+real_bpy = plo.bpy
+plo.bpy = offline_bpy
 try:
     plo._require_online()
     check("online gate refuses offline", False, "no error raised")
 except RuntimeError as err:
     check("online gate refuses offline", "Online access" in str(err), str(err)[:70])
-# Mock the gate for the happy-path phases (the flag itself is read-only).
+finally:
+    plo.bpy = real_bpy
+# Mock the gate for the happy-path phases (robust in any environment).
 plo._require_online = lambda: None
 
 # open the N-sidebar so the window screenshot shows our panel
