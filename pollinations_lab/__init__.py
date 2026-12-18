@@ -79,11 +79,10 @@ class LAB_PT_main(bpy.types.Panel):
             row.operator("pollinations_lab.signin", text="Connect", icon="URL")
             box.label(text="Free models still need sign-in.", icon="BLANK1")
 
-        # Prompt box
-        box = layout.box()
-        box.label(text="Prompt", icon="NONE")
-        box.prop(scene, "pollinations_prompt", text="")
-        row = box.row(align=True)
+        # Prompt (flat, per the human-interface guidelines for small panels)
+        layout.label(text="Prompt", icon="NONE")
+        layout.prop(scene, "pollinations_prompt", text="")
+        row = layout.row(align=True)
         row.prop(scene, "pollinations_seed", text="Seed")
 
         # Actions
