@@ -33,18 +33,23 @@ blender --command extension install-file -r user_default pollinations_lab-1.0.0.
 
 ## The complete workflow
 
-1. **Sign in** — in the 3D Viewport, open the sidebar (`N`) ▸ **Pollinations**
-   ▸ press **Connect**. Your browser opens the Pollinations approval page;
-   approve once and the lab stores your token locally. Free models work with
-   quest credit; heavier features bill your own balance.
-2. **Type a prompt** — for example
+1. **Allow online access** — Blender blocks internet access by default.
+   In **Edit ▸ Preferences ▸ Save & Load**, tick **Allow Online Access**
+   (once — Blender remembers it).
+3. **Sign in** — in the 3D Viewport, open the sidebar (`N` key) ▸ the
+   **Pollinations** tab ▸ press **Connect**. Your browser opens the
+   Pollinations approval page; approve once and the lab stores your token
+   locally. Free models work with quest credit; heavier features bill your
+   own balance. (Revoke any time from your Pollinations dashboard or the
+   panel's Sign out.)
+3. **Type a prompt** — for example
    `weathered bronze knight armor with ornate engravings`.
-3. **Texture on Selected** — select a mesh, press the button. The lab
+4. **Texture on Selected** — select a mesh, press the button. The lab
    generates a seamless tileable texture and wires it straight into the
    object's Principled BSDF as an image texture.
-4. **Reference Image** — adds a viewport image empty with a generated
+5. **Reference Image** — adds a viewport image empty with a generated
    reference frame, the classic artist's mood-board move.
-5. **HDRI World** — generates an equirectangular environment and sets it as
+6. **HDRI World** — generates an equirectangular environment and sets it as
    the world background with one click.
 
 Every request runs on a background thread, so Blender never freezes; the
