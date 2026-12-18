@@ -36,7 +36,7 @@ blender --command extension install-file -r user_default pollinations_lab-1.0.0.
 1. **Allow online access** — Blender blocks internet access by default.
    In **Edit ▸ Preferences ▸ Save & Load**, tick **Allow Online Access**
    (once — Blender remembers it).
-3. **Sign in** — in the 3D Viewport, open the sidebar (`N` key) ▸ the
+2. **Sign in** — in the 3D Viewport, open the sidebar (`N` key) ▸ the
    **Pollinations** tab ▸ press **Connect**. Your browser opens the
    Pollinations approval page; approve once and the lab stores your token
    locally. Free models work with quest credit; heavier features bill your
